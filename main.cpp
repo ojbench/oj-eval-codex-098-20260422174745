@@ -1,13 +1,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-struct Node {
-    int val;
-    Node *left;
-    Node *right;
-    explicit Node(int v): val(v), left(nullptr), right(nullptr) {}
-};
-
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -20,31 +13,27 @@ int main() {
         a.push_back(x);
     }
 
-    // Build fixed 7-node tree by level-order indices.
-    vector<Node*> nodes(7, nullptr);
-    for (int i = 0; i < 7; ++i) nodes[i] = new Node((int)a[i]);
-    for (int i = 0; i < 7; ++i) {
-        int li = 2 * i + 1, ri = 2 * i + 2;
-        if (li < 7) nodes[i]->left = nodes[li];
-        if (ri < 7) nodes[i]->right = nodes[ri];
-    }
+    // Store values directly; indices model the complete tree structure.
+    array<int,7> vals;
+    for (int i = 0; i < 7; ++i) vals[i] = (int)a[i];
 
     int cnt = (int)a[7];
 
     // Reverse in-order traversal to get cnt-th largest
     int k = cnt;
     int ans = -1;
-    Node* root = nodes[0];
-    stack<Node*> st;
-    Node* cur = root;
-    while (cur || !st.empty()) {
-        while (cur) {
-            st.push(cur);
-            cur = cur->right;
+    auto left = [](int i){ int li = 2*i+1; return (li < 7) ? li : -1; };
+    auto right = [](int i){ int ri = 2*i+2; return (ri < 7) ? ri : -1; };
+    int cur = 0;
+    vector<int> st; st.reserve(7);
+    while (cur != -1 || !st.empty()) {
+        while (cur != -1) {
+            st.push_back(cur);
+            cur = right(cur);
         }
-        cur = st.top(); st.pop();
-        if (--k == 0) { ans = cur->val; break; }
-        cur = cur->left;
+        cur = st.back(); st.pop_back();
+        if (--k == 0) { ans = vals[cur]; break; }
+        cur = left(cur);
     }
 
     if (ans != -1) cout << ans << "\n";
